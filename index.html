@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#080c18">
+  <title>河合翼再起物語</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== -->
+  <!-- TAB: HOME             -->
+  <!-- ===================== -->
+  <section id="tab-home" class="tab-content active">
+    <div class="header">
+      <h1 class="app-title">河合翼再起物語</h1>
+      <p class="app-subtitle">今日の一歩が、再起の証拠になる。</p>
+    </div>
+
+    <!-- Affirmation -->
+    <div class="affirmation-card">
+      <p class="affirmation-text" id="affirmation-text">―</p>
+      <button class="btn-refresh-msg" onclick="refreshAffirmation()">↻ 別のメッセージ</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-number" id="stat-today">0</span>
+        <span class="stat-label">今日の記録</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-total">0</span>
+        <span class="stat-label">累計ログ</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-streak">0</span>
+        <span class="stat-label">連続日数</span>
+      </div>
+    </div>
+
+    <!-- Quick Log Form -->
+    <div class="card">
+      <h2 class="card-title">今日の再起ログを記録する</h2>
+      <div class="form-group">
+        <label for="log-action">今日できたこと</label>
+        <textarea id="log-action" placeholder="例：財務諸表論を30分やった、ベッドから出た、風呂に入った、英単語を開いた…" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>頑張り度</label>
+        <div class="star-select" id="log-stars">
+          <button class="star-btn" data-val="1" aria-label="1">★</button>
+          <button class="star-btn" data-val="2" aria-label="2">★</button>
+          <button class="star-btn" data-val="3" aria-label="3">★</button>
+          <button class="star-btn" data-val="4" aria-label="4">★</button>
+          <button class="star-btn" data-val="5" aria-label="5">★</button>
+        </div>
+        <input type="hidden" id="log-rating" value="3">
+      </div>
+      <div class="form-group">
+        <label for="log-memo">一言メモ（任意）</label>
+        <input type="text" id="log-memo" placeholder="例：しんどかったけど動けた、自分を責めそうだったが踏みとどまった">
+      </div>
+      <button class="btn-primary" onclick="saveLog()">記録する</button>
+    </div>
+
+    <!-- Today's Logs Preview -->
+    <div id="home-today-logs"></div>
+  </section>
+
+  <!-- ===================== -->
+  <!-- TAB: CHALLENGE        -->
+  <!-- ===================== -->
+  <section id="tab-challenge" class="tab-content">
+    <div class="header">
+      <h2 class="page-title">挑戦中リスト</h2>
+      <p class="page-subtitle">今、つばさが向き合っていること</p>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">挑戦を登録する</h3>
+      <div class="form-group">
+        <label for="ch-name">挑戦名</label>
+        <input type="text" id="ch-name" placeholder="例：財務諸表論、TOEIC、筋トレ、読書">
+      </div>
+      <div class="form-group">
+        <label for="ch-category">カテゴリ</label>
+        <select id="ch-category">
+          <option value="勉強">勉強</option>
+          <option value="筋トレ">筋トレ</option>
+          <option value="英語">英語</option>
+          <option value="税理士試験">税理士試験</option>
+          <option value="大学院">大学院</option>
+          <option value="note">note</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="ch-purpose">目的・なぜやるか</label>
+        <input type="text" id="ch-purpose" placeholder="例：税理士になる、体を強くする、院試を突破する">
+      </div>
+      <div class="form-group">
+        <label for="ch-action">今日やる最小アクション</label>
+        <input type="text" id="ch-action" placeholder="例：テキストを5分開く、1セットだけやる、単語10個">
+      </div>
+      <button class="btn-primary" onclick="saveChallenge()">挑戦を登録する</button>
+    </div>
+
+    <div id="challenge-list"></div>
+  </section>
+
+  <!-- ===================== -->
+  <!-- TAB: ANXIETY          -->
+  <!-- ===================== -->
+  <section id="tab-anxiety" class="tab-content">
+    <div class="header">
+      <h2 class="page-title">不安・心配メモ</h2>
+      <p class="page-subtitle">頭の中から外に出すだけでいい</p>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">不安を書き出す</h3>
+      <div class="form-group">
+        <label for="ax-worry">今不安に思っていること</label>
+        <textarea id="ax-worry" placeholder="例：院試に落ちたら、就職できなかったら、このまま何も変わらなかったら…" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>不安の強さ</label>
+        <div class="star-select" id="ax-stars">
+          <button class="star-btn anxiety-star" data-val="1" aria-label="1">●</button>
+          <button class="star-btn anxiety-star" data-val="2" aria-label="2">●</button>
+          <button class="star-btn anxiety-star" data-val="3" aria-label="3">●</button>
+          <button class="star-btn anxiety-star" data-val="4" aria-label="4">●</button>
+          <button class="star-btn anxiety-star" data-val="5" aria-label="5">●</button>
+        </div>
+        <input type="hidden" id="ax-level" value="3">
+      </div>
+      <div class="form-group">
+        <label for="ax-cope">今できる小さな対処</label>
+        <input type="text" id="ax-cope" placeholder="例：今日1問だけ解く、深呼吸する、散歩に出る">
+      </div>
+      <div class="form-group">
+        <label for="ax-note">自分への一言</label>
+        <input type="text" id="ax-note" placeholder="例：今日は考えすぎない、まず動く">
+      </div>
+      <button class="btn-primary btn-anxiety" onclick="saveAnxiety()">書き出す</button>
+    </div>
+
+    <div id="anxiety-list"></div>
+  </section>
+
+  <!-- ===================== -->
+  <!-- TAB: SELF-AFFIRMATION -->
+  <!-- ===================== -->
+  <section id="tab-self" class="tab-content">
+    <div class="header">
+      <h2 class="page-title">自己肯定ページ</h2>
+      <p class="page-subtitle">つばさは、ちゃんとすごい。</p>
+    </div>
+
+    <!-- Strengths -->
+    <div class="card">
+      <h3 class="card-title">自分の強み</h3>
+      <div class="input-row">
+        <input type="text" id="strength-input" placeholder="例：粘り強さ、論理的思考、諦めない心">
+        <button class="btn-add" onclick="addStrength()">追加</button>
+      </div>
+      <div id="strength-list" class="tag-list"></div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="card">
+      <h3 class="card-title">過去の達成・実績</h3>
+      <div class="input-row">
+        <input type="text" id="achieve-input" placeholder="例：簿記2級合格、ベンチ120kg、ICU入学">
+        <button class="btn-add" onclick="addAchievement()">追加</button>
+      </div>
+      <div id="achieve-list" class="tag-list"></div>
+    </div>
+
+    <!-- Kind Words -->
+    <div class="card">
+      <h3 class="card-title">言われて嬉しかった言葉</h3>
+      <div class="input-row">
+        <input type="text" id="word-input" placeholder="例：「頭いいね」「努力家だね」「強いな」">
+        <button class="btn-add" onclick="addKindWord()">追加</button>
+      </div>
+      <div id="word-list" class="tag-list"></div>
+    </div>
+  </section>
+
+  <!-- ===================== -->
+  <!-- TAB: RECORDS          -->
+  <!-- ===================== -->
+  <section id="tab-records" class="tab-content">
+    <div class="header">
+      <h2 class="page-title">記録一覧</h2>
+      <p class="page-subtitle">再起の証拠がここに積み上がっている</p>
+    </div>
+
+    <div class="records-actions">
+      <button class="btn-export" onclick="exportData()">📤 エクスポート</button>
+      <label class="btn-import-label">
+        📥 インポート
+        <input type="file" id="import-file" accept=".json" onchange="importData(event)" style="display:none">
+      </label>
+      <button class="btn-danger-outline" onclick="clearAllLogs()">全削除</button>
+    </div>
+
+    <div id="records-list"></div>
+  </section>
+
+</div><!-- /#app -->
+
+<!-- ===================== -->
+<!-- BOTTOM NAVIGATION     -->
+<!-- ===================== -->
+<nav class="bottom-nav" role="navigation" aria-label="メインナビゲーション">
+  <button class="nav-btn active" onclick="switchTab('home', this)" aria-label="ホーム">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">ホーム</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('challenge', this)" aria-label="挑戦">
+    <span class="nav-icon">⚔️</span>
+    <span class="nav-label">挑戦</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('anxiety', this)" aria-label="不安">
+    <span class="nav-icon">💭</span>
+    <span class="nav-label">不安</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('self', this)" aria-label="自己肯定">
+    <span class="nav-icon">✨</span>
+    <span class="nav-label">自己肯定</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('records', this)" aria-label="記録">
+    <span class="nav-icon">📖</span>
+    <span class="nav-label">記録</span>
+  </button>
+</nav>
+
+<!-- Toast -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Edit Modal (Bottom Sheet) -->
+<div id="modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title" id="modal-title">編集</h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">キャンセル</button>
+      <button class="btn-primary" onclick="saveEdit()" style="margin-top:0">保存する</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
